@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Мой планировщик — личный список задач в браузере."
+    />
+    <title>Мой планировщик</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="page-header">
+        <p class="eyebrow">Личный помощник</p>
+        <h1>Мой планировщик</h1>
+        <p class="page-subtitle">Планируйте дела и достигайте целей</p>
+      </header>
+
+      <section class="statistics" aria-label="Статистика задач">
+        <article class="stat-card">
+          <span class="stat-card__label">Всего</span>
+          <strong class="stat-card__value" id="total-count">0</strong>
+        </article>
+        <article class="stat-card stat-card--success">
+          <span class="stat-card__label">Выполнено</span>
+          <strong class="stat-card__value" id="done-count">0</strong>
+        </article>
+        <article class="stat-card stat-card--progress">
+          <span class="stat-card__label">В работе</span>
+          <strong class="stat-card__value" id="progress-count">0</strong>
+        </article>
+        <article class="stat-card stat-card--danger">
+          <span class="stat-card__label">Просрочено</span>
+          <strong class="stat-card__value" id="overdue-count">0</strong>
+        </article>
+      </section>
+
+      <section class="toolbar" aria-label="Управление задачами">
+        <button class="button button--primary" id="add-task-button" type="button">
+          <span aria-hidden="true">+</span> Добавить задачу
+        </button>
+
+        <div class="controls-card">
+          <div class="search-field">
+            <label for="search-input">Поиск задач</label>
+            <input id="search-input" type="search" placeholder="Поиск по названию…" />
+          </div>
+          <div class="filters">
+            <label>
+              Статус
+              <select id="status-filter">
+                <option value="all">Все статусы</option>
+                <option value="new">Новая</option>
+                <option value="in-progress">В процессе</option>
+                <option value="done">Готово</option>
+              </select>
+            </label>
+            <label>
+              Приоритет
+              <select id="priority-filter">
+                <option value="all">Все приоритеты</option>
+                <option value="high">Высокий</option>
+                <option value="medium">Средний</option>
+                <option value="low">Низкий</option>
+              </select>
+            </label>
+            <label>
+              Категория
+              <select id="category-filter">
+                <option value="all">Все категории</option>
+                <option value="Учёба">Учёба</option>
+                <option value="Работа">Работа</option>
+                <option value="Личное">Личное</option>
+                <option value="Другое">Другое</option>
+              </select>
+            </label>
+            <label>
+              Сортировка
+              <select id="sort-select">
+                <option value="due-date">Сначала ближайшие</option>
+                <option value="newest">Сначала новые</option>
+                <option value="priority">Сначала высокий приоритет</option>
+                <option value="alphabetical">По названию А–Я</option>
+              </select>
+            </label>
+          </div>
+          <button class="button button--danger" id="clear-all-button" type="button" disabled>
+            Очистить все
+          </button>
+        </div>
+      </section>
+
+      <section class="task-section" aria-labelledby="task-list-title">
+        <div class="section-heading">
+          <h2 id="task-list-title">Мои задачи</h2>
+        </div>
+        <div class="task-list" id="task-list" aria-live="polite">
+          <div class="empty-state" id="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">✓</div>
+            <h3>Задач пока нет</h3>
+            <p>Добавьте первую задачу, чтобы начать планирование</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal" id="task-modal" hidden aria-hidden="true">
+      <div class="modal__backdrop" data-close-task-modal></div>
+      <section class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+        <div class="modal__header">
+          <h2 id="task-modal-title">Новая задача</h2>
+          <button class="icon-button" type="button" aria-label="Закрыть форму" data-close-task-modal>×</button>
+        </div>
+        <form id="task-form" novalidate>
+          <input id="task-id" type="hidden" />
+          <div class="form-field">
+            <label for="task-title">Название задачи <span aria-hidden="true">*</span></label>
+            <input id="task-title" name="title" type="text" maxlength="100" required autofocus />
+            <p class="field-error" id="title-error" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="task-description">Описание</label>
+            <textarea id="task-description" name="description" maxlength="500" rows="4"></textarea>
+          </div>
+          <div class="form-grid">
+            <label class="form-field" for="task-category">
+              Категория
+              <select id="task-category" name="category">
+                <option value="Учёба">Учёба</option>
+                <option value="Работа">Работа</option>
+                <option value="Личное">Личное</option>
+                <option value="Другое">Другое</option>
+              </select>
+            </label>
+            <label class="form-field" for="task-priority">
+              Приоритет
+              <select id="task-priority" name="priority">
+                <option value="low">Низкий</option>
+                <option value="medium" selected>Средний</option>
+                <option value="high">Высокий</option>
+              </select>
+            </label>
+            <label class="form-field" for="task-status">
+              Статус
+              <select id="task-status" name="status">
+                <option value="new" selected>Новая</option>
+                <option value="in-progress">В процессе</option>
+                <option value="done">Готово</option>
+              </select>
+            </label>
+            <label class="form-field" for="task-due-date">
+              Дедлайн
+              <input id="task-due-date" name="dueDate" type="datetime-local" />
+            </label>
+          </div>
+          <div class="modal__actions">
+            <button class="button button--secondary" type="button" data-close-task-modal>Отмена</button>
+            <button class="button button--primary" type="submit">Сохранить</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal" id="confirm-modal" hidden aria-hidden="true">
+      <div class="modal__backdrop" data-close-confirm-modal></div>
+      <section class="modal__dialog modal__dialog--small" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+        <div class="modal__header">
+          <h2 id="confirm-modal-title">Подтвердите действие</h2>
+          <button class="icon-button" type="button" aria-label="Закрыть подтверждение" data-close-confirm-modal>×</button>
+        </div>
+        <p id="confirm-message">Удалить все задачи без возможности восстановления?</p>
+        <div class="modal__actions">
+          <button class="button button--secondary" type="button" data-close-confirm-modal>Отмена</button>
+          <button class="button button--danger" id="confirm-action-button" type="button">Удалить</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
